@@ -4,11 +4,11 @@
 // @description  GitHub 화면의 메뉴와 버튼을 비개발자도 이해하기 쉬운 한국어로 바꿔 줍니다. 원본: GitHub 中文化插件(maboloshi/github-chinese)
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog) / 2016-2021, 楼教主 (https://github.com/52cik)
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      2.0.0-ko.1
+// @version      2.0.0-ko.2
 // @author       원작자: 沙漠之子(maboloshi), 楼教主(52cik) / 한국어판: hsenowd, 수정일 2026-12-11
 // @license      GPL-3.0
 // @match        https://github.com/*
-// @require      https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/locals.js?v=2.0.0-ko.1
+// @require      https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/locals.js?v=2.0.0-ko.2
 // @run-at       document-start
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -764,6 +764,22 @@
         // 文本域的子文本是它的默认值（用户内容），翻了就破坏编辑器内容（#727）
         if (node.parentElement?.tagName === 'TEXTAREA') return;
         transElementAttrs(node, 'data'); // 翻译文本内容
+        joinKoreanCounter(node);
+    }
+
+    /**
+     * [한국어판] 숫자와 단위가 따로 떨어진 글자 조각을 붙여요.
+     * 예: GitHub가 "3", " ", "people" 세 조각으로 그린 것을 번역하면 "3 명"이 되는데,
+     *     가운데 빈칸 조각을 비워서 "3명"으로 보이게 해요.
+     * @param {Text} node - 방금 번역한 글자 조각
+     */
+    const KOREAN_COUNTERS = new Set(['명', '개', '회', '건']);
+    function joinKoreanCounter(node) {
+        if (!KOREAN_COUNTERS.has(node.data)) return;
+        const gap = node.previousSibling;
+        if (gap?.nodeType !== Node.TEXT_NODE || !/^\s+$/.test(gap.data)) return;
+        if (!/\d$/.test(gap.previousSibling?.textContent || '')) return;
+        gap.data = '';
     }
 
     /**
@@ -774,6 +790,10 @@
         // 按标签分派；只有需要继续检查 tooltipped 的分支才走到末尾
         switch (node.tagName) {
             case "RELATIVE-TIME": { // 相对时间元素
+                // [한국어판] 시간 칸에 언어 표시를 직접 붙여 줘요. 그러면 GitHub의 시간 칸이
+                // 스스로 "3분 전", "9월 15일"처럼 한국어로 다시 그리고, 1분마다 갱신될 때도 한국어를 유지해요.
+                // (Explore·프로필 등 서버가 먼저 그린 화면은 html 의 lang 만으로는 바뀌지 않았어요)
+                if (node.getAttribute('lang') !== CONFIG.LANG) node.setAttribute('lang', CONFIG.LANG);
                 if (node.shadowRoot) transTimeElement(node.shadowRoot);
                 return;
             }
@@ -820,6 +840,9 @@
             case "SPAN":
                 transElementAttrs(node, 'title'); // 标题提示
                 transElementAttrs(node.dataset, 'visibleText'); // 可见文本
+                // [한국어판] 탭 이름 칸은 굵은 글씨 폭을 data-content(영어 원문)로 미리 잡아 둬요.
+                // 이것도 번역해야 "보안·품질" 탭처럼 칸이 영어 길이만큼 벌어지지 않아요.
+                transElementAttrs(node.dataset, 'content');
                 break;
         }
 
