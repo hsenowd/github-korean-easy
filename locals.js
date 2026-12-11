@@ -19,6 +19,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     Home: https://github.com/maboloshi/github-chinese
+
+    [한국어판 수정 표시]
+    이 파일은 위 원본을 고친 것입니다 (GPL-3.0).
+    한국어판: hsenowd (https://github.com/hsenowd/github-korean-easy), 수정일 2026-12-11
+    - 중국어 번역을 비개발자용 쉬운 한국어로 바꿈
+    - 1차 범위(상단 메뉴, 저장소 첫 화면, Releases, Trending, Explore, 검색,
+      프로필, Stars) 밖의 칸은 지움 → 그 화면은 영어로 보임
+    - 단어장 이름표를 I18N["zh-CN"] 에서 I18N["ko"] 로 바꿈
 */
 var I18N = {};
 
@@ -134,6 +142,7 @@ I18N.conf = {
             'header div[class*="searchButtonGroup"] span[class*="placeholder__"]:not(:has(kbd))', // 顶部搜索栏 查询词回显（占位提示含 kbd，仍需翻译）
             'a[data-hovercard-type="user"]', // 用户名链接是标识符，不翻译（#759）
             'a.user-mention', // @用户名同理（#759）
+            'article.markdown-body', // [한국어판] README 등 사용자가 쓴 글은 어느 페이지에서든 번역하지 않음
         ],
     },
 
@@ -281,6 +290,7 @@ I18N.conf = {
             'span[class^="suggestionName__"]', // 顶部搜索栏 建议
             'a[data-hovercard-type="user"]', // 用户名链接是标识符，不翻译（#759）
             'a.user-mention', // @用户名同理（#759）
+            'article.markdown-body', // [한국어판] README 등 사용자가 쓴 글은 어느 페이지에서든 번역하지 않음
         ],
     },
 
@@ -347,7 +357,7 @@ I18N.conf = {
 
 };
 
-I18N["zh-CN"] = {};
+I18N["ko"] = {};
 
 /*
  * 页面词典按需构建：脚本求值时只登记 builder，
@@ -380,7 +390,7 @@ function defineI18nAlias(locale, name, source) {
     });
 }
 
-defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
+defineI18nPage(I18N["ko"], "public", () => ({ // 公共区域翻译
     "static": { // 静态翻译
         // 错误页面
             "Find code, projects, and people on GitHub:": "GitHub에서 코드, 프로젝트, 사람 찾기:",
@@ -2020,7 +2030,7 @@ defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
     },
 }));
 
-defineI18nPage(I18N["zh-CN"], "orgs-public", () => ({ // 组织公共部分
+defineI18nPage(I18N["ko"], "orgs-public", () => ({ // 组织公共部分
     "static": { // 静态翻译
         "Because of that, your organization is hidden from the public. If you believe this is a mistake,": "그래서 내 조직이 다른 사람에게 숨겨졌어요. 잘못된 것 같다면,",
         "contact support": "고객 지원에 문의해서",
@@ -2032,7 +2042,7 @@ defineI18nPage(I18N["zh-CN"], "orgs-public", () => ({ // 组织公共部分
         [/New repository in/, "조직에 새 저장소:"],
         [/The (.+) organization has been flagged\./, "$1 조직이 신고 표시됐어요."],
         [/This organization was marked as archived by an administrator on (.+). It is no longer maintained./, (match, p1) => {
-            const dateRegExp = I18N["zh-CN"]["public"]["time-regexp"];
+            const dateRegExp = I18N["ko"]["public"]["time-regexp"];
             const translatedDate = dateRegExp.reduce((acc, [pattern, replacement]) => acc.replace(pattern, replacement), p1);
             return `관리자가 ${translatedDate}에 이 조직을 보관 처리했어요. 더 이상 관리하지 않아요.`;
         }],
@@ -2040,7 +2050,7 @@ defineI18nPage(I18N["zh-CN"], "orgs-public", () => ({ // 组织公共部分
     ],
 }));
 
-defineI18nPage(I18N["zh-CN"], "page-profile-public", () => ({ // 个人首页（含组织）
+defineI18nPage(I18N["ko"], "page-profile-public", () => ({ // 个人首页（含组织）
     "static": { // 静态翻译
         // 左侧用户信息栏
             "Change your avatar": "프로필 사진 바꾸기",
@@ -2223,13 +2233,13 @@ defineI18nPage(I18N["zh-CN"], "page-profile-public", () => ({ // 个人首页（
         ],
     },
 }));
-defineI18nAlias(I18N["zh-CN"], "page-profile/achievements", "page-profile-public"); // ?tab=achievements
-defineI18nAlias(I18N["zh-CN"], "page-profile/followers", "page-profile-public"); // ?tab=followers
-defineI18nAlias(I18N["zh-CN"], "page-profile/following", "page-profile-public"); // ?tab=following
+defineI18nAlias(I18N["ko"], "page-profile/achievements", "page-profile-public"); // ?tab=achievements
+defineI18nAlias(I18N["ko"], "page-profile/followers", "page-profile-public"); // ?tab=followers
+defineI18nAlias(I18N["ko"], "page-profile/following", "page-profile-public"); // ?tab=following
 
-defineI18nPage(I18N["zh-CN"], "page-profile", () => ({ // 个人首页
+defineI18nPage(I18N["ko"], "page-profile", () => ({ // 个人首页
     "static": { // 静态翻译
-        ...I18N["zh-CN"]["page-profile-public"]["static"],
+        ...I18N["ko"]["page-profile-public"]["static"],
 
         // 概述标签卡 即主页 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
             "Customize your pins": "고정 항목 바꾸기",
@@ -2336,7 +2346,7 @@ defineI18nPage(I18N["zh-CN"], "page-profile", () => ({ // 个人首页
         [/(\d+) contributions? in private repositor(y|ies)/, "비공개 저장소 활동 $1회"],
         [/Only people who can see (.+) can see this contribution/, "$1을(를) 볼 수 있는 사람만 이 활동을 볼 수 있어요"],
         [/(\d+|No) contribution(?:s)? on (.+)(?:st|nd|rd|th)./, (match, number, p1) => {
-            const dateRegExp = I18N["zh-CN"]["public"]["time-regexp"];
+            const dateRegExp = I18N["ko"]["public"]["time-regexp"];
             const translatedDate = dateRegExp.reduce((acc, [pattern, replacement]) => acc.replace(pattern, replacement), p1);
             //return optKey[opt] + `${translatedDate}`;
             return number === 'No' ? `${translatedDate}, 활동 없음` : `${translatedDate}, 활동 ` + number + `회`;
@@ -2411,11 +2421,11 @@ defineI18nPage(I18N["zh-CN"], "page-profile", () => ({ // 个人首页
         [/(\@[^ ]+) contributed code to several repositories in the/, "$1 님이 여러 저장소에 코드를 보탰어요:"], // 北极代码库贡献者
     ],
 }));
-defineI18nAlias(I18N["zh-CN"], "page-profile/overview", "page-profile");
+defineI18nAlias(I18N["ko"], "page-profile/overview", "page-profile");
 
-defineI18nPage(I18N["zh-CN"], "page-profile/repositories", () => ({ // 个人首页 - 仓库标签卡
+defineI18nPage(I18N["ko"], "page-profile/repositories", () => ({ // 个人首页 - 仓库标签卡
     "static": { // 静态翻译
-        ...I18N["zh-CN"]["page-profile-public"]["static"],
+        ...I18N["ko"]["page-profile-public"]["static"],
 
         // 仓库标签卡 ?tab=repositories >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
@@ -2586,7 +2596,7 @@ defineI18nPage(I18N["zh-CN"], "page-profile/repositories", () => ({ // 个人首
         [/Your repository \"([^ ]+)\" was successfully deleted./, "“$1” 저장소를 삭제했어요."],
         [/(\d+) issues? needs? help/, "도움이 필요한 글 $1개"],
         [/and (\d+) more/, "외 $1명"],
-        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+        ...I18N["ko"]["orgs-public"]["regexp"],
     ],
     "selector": [ // 元素筛选器规则
         ["#type-options > summary > span:nth-child(1)", "종류"], // 个人主页 --> 仓库标签页-->类型筛选器 Type
@@ -2601,9 +2611,9 @@ defineI18nPage(I18N["zh-CN"], "page-profile/repositories", () => ({ // 个人首
     },
 }));
 
-defineI18nPage(I18N["zh-CN"], "page-profile/stars", () => ({ // 个人首页 - 星标标签卡
+defineI18nPage(I18N["ko"], "page-profile/stars", () => ({ // 个人首页 - 星标标签卡
     "static": { // 静态翻译
-        ...I18N["zh-CN"]["page-profile-public"]["static"],
+        ...I18N["ko"]["page-profile-public"]["static"],
 
         // 星标标签卡 ?tab=stars >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
             "Show all lists...": "모든 별 모음 보기…",
@@ -2725,7 +2735,7 @@ defineI18nPage(I18N["zh-CN"], "page-profile/stars", () => ({ // 个人首页 - �
 }));
 
 // 仓库相关==
-defineI18nPage(I18N["zh-CN"], "repository-public", () => ({ // 仓库 - 公共部分
+defineI18nPage(I18N["ko"], "repository-public", () => ({ // 仓库 - 公共部分
     "static": { // 静态翻译
         // 仓库页面 /<user-name>/<repo-name>/
             // 被 GitHub 官方禁用
@@ -3062,7 +3072,7 @@ defineI18nPage(I18N["zh-CN"], "repository-public", () => ({ // 仓库 - 公共�
         [/You have previously committed to the (.*) repository./, "$1 저장소에 저장한 적이 있어요."],
         [/This user has previously committed to the (.*) repository./, "이 사용자는 $1 저장소에 저장한 적이 있어요."],
         [/This repository was archived by the owner on (.+). It is now read-only./, (match, p1) => {
-            const dateRegExp = I18N["zh-CN"]["public"]["time-regexp"];
+            const dateRegExp = I18N["ko"]["public"]["time-regexp"];
             const translatedDate = dateRegExp.reduce((acc, [pattern, replacement]) => acc.replace(pattern, replacement), p1);
             return `저장소 주인이 ${translatedDate}에 이 저장소를 보관했어요(수정 중단). 이제 읽기만 할 수 있어요.`;
         }],
@@ -3074,15 +3084,15 @@ defineI18nPage(I18N["zh-CN"], "repository-public", () => ({ // 仓库 - 公共�
         }],
         // 成为协作者提示
         [/You now have push access to the ([^ ]+) repository./, "이제 $1 저장소에 올릴 수 있는 권한이 있어요"],
-        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+        ...I18N["ko"]["orgs-public"]["regexp"],
         // 提交 - 作者窗
         [/(\d+) authors?/, "작성자 $1명"],
     ],
 }));
 
-defineI18nPage(I18N["zh-CN"], "repository", () => ({ // 仓库页面 /<user-name>/<repo-name>/
+defineI18nPage(I18N["ko"], "repository", () => ({ // 仓库页面 /<user-name>/<repo-name>/
     "static": { // 静态翻译
-        ...I18N["zh-CN"]["repository-public"]["static"],
+        ...I18N["ko"]["repository-public"]["static"],
 
         // 顶部
             "Help us improve GitHub Codespaces": "GitHub Codespaces를 더 좋게 만들도록 도와주세요",
@@ -3712,7 +3722,7 @@ defineI18nPage(I18N["zh-CN"], "repository", () => ({ // 仓库页面 /<user-name
         // 个人仓库 贡献和同步复刻操作后 信息提示条
         [/Successfully fetched and fast-forwarded from upstream ([^ ]+)\./, "원본 $1에서 가져와 맞췄어요."],
         [/Successfully discarded changes and synchronized branch to match upstream ([^ ]+)\./, "변경 내용을 버리고 원본 $1과 똑같이 맞췄어요."],
-        ...I18N["zh-CN"]["repository-public"]["regexp"],
+        ...I18N["ko"]["repository-public"]["regexp"],
         [/^(\d+) characters? remaining$/, "$1자 더 쓸 수 있어요"],
         [/^Subscribe to events for ([^\s/]+\/[^\s/]+)$/, "$1 알림 받을 일"],
         [/^Showing ([\d,]+) files?\.$/, "파일 $1개 표시."],
@@ -3778,11 +3788,11 @@ defineI18nPage(I18N["zh-CN"], "repository", () => ({ // 仓库页面 /<user-name
         ],
     },
 }));
-defineI18nAlias(I18N["zh-CN"], "repository/tree", "repository");
+defineI18nAlias(I18N["ko"], "repository/tree", "repository");
 
-defineI18nPage(I18N["zh-CN"], "repository/releases", () => ({ // 仓库 - 发行版页面
+defineI18nPage(I18N["ko"], "repository/releases", () => ({ // 仓库 - 发行版页面
     "static": { // 静态翻译
-        ...I18N["zh-CN"]["repository-public"]["static"],
+        ...I18N["ko"]["repository-public"]["static"],
 
         // 发行版 页面 /<user-name>/<repo-name>/releases
             "Releases": "배포판",
@@ -4072,7 +4082,7 @@ defineI18nPage(I18N["zh-CN"], "repository/releases", () => ({ // 仓库 - 发行
         [/Edit (.+)/, "$1 수정"],
         [/^([^ ]+) will be created on publish/, "$1은(는) 올릴 때 만들어져요"],
         [/^([^ ]+) is used by another release/, "$1은(는) 이미 다른 배포판에서 쓰고 있어요"], // 省略部分内容
-        ...I18N["zh-CN"]["repository-public"]["regexp"],
+        ...I18N["ko"]["repository-public"]["regexp"],
     ],
     "title": {
         "regexp": [
@@ -4082,9 +4092,9 @@ defineI18nPage(I18N["zh-CN"], "repository/releases", () => ({ // 仓库 - 发行
         ],
     },
 }));
-defineI18nAlias(I18N["zh-CN"], "repository/tags", "repository/releases");
+defineI18nAlias(I18N["ko"], "repository/tags", "repository/releases");
 
-defineI18nPage(I18N["zh-CN"], "stars", () => ({ // 星标 https://github.com/stars/<user-name>
+defineI18nPage(I18N["ko"], "stars", () => ({ // 星标 https://github.com/stars/<user-name>
     "static": { // 静态翻译
         "Your Stars": "내가 별 준 저장소",
         "Browse your starred repositories and topics": "내가 별 준 저장소와 주제 둘러보기",
@@ -4136,7 +4146,7 @@ defineI18nPage(I18N["zh-CN"], "stars", () => ({ // 星标 https://github.com/sta
     },
 }));
 
-defineI18nPage(I18N["zh-CN"], "search", () => ({ // 搜索页面
+defineI18nPage(I18N["ko"], "search", () => ({ // 搜索页面
     "static": { // 静态翻译
         "More than": "초과:",
         "ms": "밀리초", // 时间，前面"结果"走正则匹配
@@ -4530,10 +4540,10 @@ defineI18nPage(I18N["zh-CN"], "search", () => ({ // 搜索页面
         },
     },
 }));
-defineI18nAlias(I18N["zh-CN"], "repository/search", "search");
-// I18N["zh-CN"]["installations/new"] = I18N["zh-CN"]["login/oauth"];
+defineI18nAlias(I18N["ko"], "repository/search", "search");
+// I18N["ko"]["installations/new"] = I18N["ko"]["login/oauth"];
 
-defineI18nPage(I18N["zh-CN"], "explore", () => ({ // 探索页面
+defineI18nPage(I18N["ko"], "explore", () => ({ // 探索页面
     "static": { // 静态翻译
 
         // github.com/explore
@@ -4616,7 +4626,7 @@ defineI18nPage(I18N["zh-CN"], "explore", () => ({ // 探索页面
     },
 }));
 
-defineI18nPage(I18N["zh-CN"], "topics", () => ({ // 探索-->主题页面
+defineI18nPage(I18N["ko"], "topics", () => ({ // 探索-->主题页面
     "static": { // 静态翻译
 
         // github.com/topics
@@ -4685,7 +4695,7 @@ defineI18nPage(I18N["zh-CN"], "topics", () => ({ // 探索-->主题页面
     },
 }));
 
-defineI18nPage(I18N["zh-CN"], "trending", () => ({ // 热门页面
+defineI18nPage(I18N["ko"], "trending", () => ({ // 热门页面
     "static": { // 静态翻译
         "Explore": "둘러보기",
         "Topics": "주제",
@@ -4758,9 +4768,9 @@ defineI18nPage(I18N["zh-CN"], "trending", () => ({ // 热门页面
     },
 }));
 
-defineI18nPage(I18N["zh-CN"], "orgs", () => ({ // 组织页面
+defineI18nPage(I18N["ko"], "orgs", () => ({ // 组织页面
     "static": { // 静态翻译
-        ...I18N["zh-CN"]["orgs-public"]["static"],
+        ...I18N["ko"]["orgs-public"]["static"],
         //>>>>>>>>>>>>>>>>>> 组织主页/概况页 <<<<<<<<<<<<<<<<<<<<<
             // [/doesn't have any pinned public repositories yet./, "还没有任何置顶的公共仓库。"],
         "GitHub Copilot billing for": "GitHub Copilot 요금:",
@@ -4963,7 +4973,7 @@ defineI18nPage(I18N["zh-CN"], "orgs", () => ({ // 组织页面
             return '- ' + num + '시간 ' + compareKey[compare];
         }],
         [/, and (\d+) more/, ", 외 조직 $1곳"],
-        ...I18N["zh-CN"]["orgs-public"]["regexp"],
+        ...I18N["ko"]["orgs-public"]["regexp"],
     ],
     "selector": [ // 元素筛选器规则
         ["#type-options > summary > span:nth-child(1)", "종류"], // 组织主页 --> 仓库标签页-->类型筛选器 Type
@@ -4975,4 +4985,4 @@ defineI18nPage(I18N["zh-CN"], "orgs", () => ({ // 组织页面
     },
 }));
 
-defineI18nAlias(I18N["zh-CN"], "orgs/repositories", "page-profile/repositories");
+defineI18nAlias(I18N["ko"], "orgs/repositories", "page-profile/repositories");

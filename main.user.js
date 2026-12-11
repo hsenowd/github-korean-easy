@@ -1,119 +1,56 @@
 // ==UserScript==
-// @name         GitHub 中文化插件
-// @namespace    https://github.com/maboloshi/github-chinese
-// @description  中文化 GitHub 界面的部分菜单及内容。原作者为楼教主(http://www.52cik.com/)。
-// @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog)
+// @name         GitHub 쉬운 한국어
+// @namespace    https://github.com/hsenowd/github-korean-easy
+// @description  GitHub 화면의 메뉴와 버튼을 비개발자도 이해하기 쉬운 한국어로 바꿔 줍니다. 원본: GitHub 中文化插件(maboloshi/github-chinese)
+// @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog) / 2016-2021, 楼教主 (https://github.com/52cik)
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.9.4.6-2026-11-29
-// @author       沙漠之子
+// @version      2.0.0-ko.1
+// @author       원작자: 沙漠之子(maboloshi), 楼教主(52cik) / 한국어판: hsenowd, 수정일 2026-12-11
 // @license      GPL-3.0
 // @match        https://github.com/*
-// @match        https://skills.github.com/*
-// @match        https://gist.github.com/*
-// @match        https://education.github.com/*
-// @match        https://www.githubstatus.com/*
-// @require      https://raw.githubusercontent.com/maboloshi/github-chinese/gh-pages/locals.js?v1.9.4.6-2026-11-29
+// @require      https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/locals.js?v=2.0.0-ko.1
 // @run-at       document-start
-// @grant        GM_addStyle
-// @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand
 // @grant        GM_notification
-// @connect      fanyi.iflyrec.com
-// @supportURL   https://github.com/maboloshi/github-chinese/issues
+// @homepageURL  https://github.com/hsenowd/github-korean-easy
+// @supportURL   https://github.com/hsenowd/github-korean-easy/issues
+// @updateURL    https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/main.user.js
+// @downloadURL  https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/main.user.js
 // ==/UserScript==
+
+/*
+ * GitHub 쉬운 한국어 (github-korean-easy)
+ *
+ * 이 파일은 maboloshi/github-chinese 의 main.user.js 를 고친 것입니다 (GPL-3.0).
+ *   원작자: 楼教主(52cik, 2016-2021), 沙漠之子(maboloshi, 2021-)
+ *   한국어판 수정: hsenowd, 2026-12-11
+ *   주요 수정: 한국어 단어장 사용, 외부 번역 서비스(iflyrec) 기능 삭제,
+ *             github.com 에서만 작동, 단어장에 없는 페이지에도 공통 문구 적용
+ *
+ * [버전 규칙] locals.js(단어장)나 이 파일을 고칠 때마다
+ *   1) 위 @version 의 끝 숫자를 하나 올리고 (예: 2.0.0-ko.1 → 2.0.0-ko.2)
+ *   2) @require 주소 끝의 ?v= 값도 똑같이 바꿉니다.
+ *   Tampermonkey 는 @require 로 받은 단어장을 저장해 두고 다시 받지 않기 때문에,
+ *   주소가 바뀌어야 새 단어장을 받아 옵니다.
+ */
 
 (function (window, document, undefined) {
     'use strict';
 
     /* =========================== 全局配置常量 =========================== */
     const CONFIG = {
-        LANG: 'zh-CN', // 默认语言
+        LANG: 'ko', // 언어: 한국어 (단어장 locals.js 의 I18N["ko"] 를 씀)
         DEV: false, // 默认不开启开发者模式
-        PAGE_MAP: { // 站点域名 -> 类型映射
-            'gist.github.com': 'gist',
-            'www.githubstatus.com': 'status',
-            'skills.github.com': 'skills',
-            'education.github.com': 'education'
-        },
-        DESC_SELECTORS: { // 简介元素的CSS选择器
-            repository: [
-                // 登录态是独立的 React 组件，类名形如 SidebarAbout-module_xxxx_description，
-                // 不含未登录态的 description__（#811）
-                'p[class*="SidebarAbout-module_"][class*="_description"]', // 登录态 React UI（issue #811）
-                '[class*="borderGrid__"] p[class*="description__"]', // 未登录/桌面 About 侧栏
-            ].join(", "),
-            gist: ".gist-content [itemprop='about']"
-        },
+        PAGE_MAP: {}, // github.com 에서만 작동 (원본의 gist·skills 등 다른 사이트는 뺐어요)
         OBSERVER_CONFIG: { // MutationObserver配置
             childList: true,
             subtree: true,
             characterData: true,
             attributeFilter: ['value', 'placeholder', 'aria-label', 'data-confirm']
         },
-        TRANS_ENGINES: { // 翻译引擎配置
-            iflyrec: {
-                name: '讯飞听见',
-                url: 'https://fanyi.iflyrec.com/text-translate',
-                url_api: 'https://fanyi.iflyrec.com/TJHZTranslationService/v2/textAutoTranslation',
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Origin': 'https://fanyi.iflyrec.com'
-                },
-                getRequestData: (text) => ({
-                    from: 2, // 英语
-                    to: 1,   // 简体中文
-                    type: 1,
-                    contents: [{ text: text }]
-                }),
-                responseIdentifier: 'biz[0]?.sectionResult[0]?.dst', // 翻译结果在响应中的路径
-            },
-        },
-        STYLES: `
-            /* 基础样式变量 */
-            :root {
-                --ghc-primary-color: #1b95e0;
-                --ghc-bg-color: #f8f9fa;
-                --ghc-border-color: #e1e4e8;
-                --ghc-button-bg: #f6f8fa;
-            }
-            /* 浅色主题样式（默认） */
-            .translate-button {
-                color: var(--ghc-primary-color);
-                font-size: small;
-                cursor: pointer;
-                margin-top: 5px;
-                display: inline-block;
-            }
-            .translation-result {
-                margin-top: 10px;
-                padding: 8px;
-                border: 1px solid var(--ghc-border-color);
-                background-color: var(--ghc-button-bg);
-                border-radius: 6px;
-            }
-            .translation-credit {
-                font-size: small;
-                color: var(--ghc-primary-color);
-            }
-            .translation-content {
-                margin-top: 5px;
-                white-space: pre-wrap;
-            }
-
-            /* 暗色主题适配 - 使用 prefers-color-scheme */
-            @media (prefers-color-scheme: dark) {
-                :root {
-                    --ghc-primary-color: #58a6ff;
-                    --ghc-bg-color: #0d1117;
-                    --ghc-border-color: #30363d;
-                    --ghc-button-bg: #21262d;
-                }
-            }
-        `
     };
 
     /* =========================== 状态管理器 =========================== */
@@ -121,7 +58,6 @@
         // 功能开关
         featureSet: {
             enable_RegExp: GM_getValue("enable_RegExp", true),
-            enable_transDesc: GM_getValue("enable_transDesc", true),
             enable_missedTerms: GM_getValue("enable_missedTerms", false),
             enable_onurlchange: false,
         },
@@ -129,7 +65,6 @@
         // 当前运行时状态
         pageConfig: null,        // 当前页面配置（null 表示无有效页面）
         currentURL: window.location.href, // 当前页面URL
-        transEngine: 'iflyrec',  // 当前翻译引擎
         mutationObserver: null,  // DOM变化观察器
         observedBody: null,      // 当前观察的页面主体
         visitAction: null,       // 当前 Turbo 访问动作：advance / replace / restore
@@ -148,8 +83,8 @@
      */
     function checkI18NLoaded() {
         if (typeof I18N === 'undefined') {
-            alert('GitHub 汉化插件：词库文件 locals.js 未加载，脚本无法运行！');
-            throw new Error('[GitHub 中文化插件] 词库文件 locals.js 未加载');
+            alert('GitHub 쉬운 한국어: 단어장(locals.js)을 불러오지 못해서 작동할 수 없어요. Tampermonkey에서 스크립트를 다시 설치하거나 업데이트해 주세요.');
+            throw new Error('[GitHub 쉬운 한국어] 단어장 locals.js 를 불러오지 못함');
         }
     }
 
@@ -164,7 +99,7 @@
             try {
                 return fn.apply(this, args);
             } catch (e) {
-                console.error(`[GitHub 中文化插件] ${label} 出错:`, e);
+                console.error(`[GitHub 쉬운 한국어] ${label} 出错:`, e);
             }
         };
     }
@@ -173,9 +108,7 @@
     function init() {
         checkI18NLoaded();
         initLangEnv();
-        injectStyles();
         setupMenuCommands();
-        watchReactCommits();
         setupInitTrans();
         setupUrlChangeListener();
         setupTurboEvents();
@@ -196,13 +129,6 @@
             }
         });
         langObserver.observe(document.documentElement, { attributeFilter: ['lang'] });
-    }
-
-    /**
-     * 注入自定义样式到页面
-     */
-    function injectStyles() {
-        GM_addStyle(CONFIG.STYLES);
     }
 
     /**
@@ -327,45 +253,6 @@
     }
 
     /**
-     * 页面载入 / 导航时挂描述翻译按钮（非 React 页面，如 gist）。
-     *
-     * GitHub 仓库页同时渲染窄屏（NarrowOnly）与桌面侧栏（HideWhenNarrow）两份 About 描述，
-     * 由 CSS 决定显示哪一份；两份都要挂，否则宽屏没有按钮。
-     * 仓库页不在这里挂：SSR 树还没被 React 接管，插入节点会触发 hydration mismatch，
-     * 由 watchReactCommits 在 React 提交之后挂。
-     */
-    function mountDescButton() {
-        if (!State.featureSet.enable_transDesc) return;
-        const descSelector = CONFIG.DESC_SELECTORS[State.pageConfig?.currentPageType];
-        if (!descSelector) return;
-        transDesc(descSelector);
-    }
-
-    /**
-     * React 提交之后补挂描述翻译按钮。
-     *
-     * GitHub 新版 UI 是 SSR HTML + 客户端 React app（React 19，react-core）。
-     * 载入时往 SSR 描述后面插按钮会造成 hydration mismatch，React 丢弃 SSR 树重渲染，按钮随之消失。
-     * react-core 在每次 root 提交后记 performance mark（react-root:commit:<app>），
-     * 以这个「提交结束」事件为准，提交后再挂。机制与实测见 docs/github-react.md。
-     * 浮层 / 下拉里后来渲染的描述不走 root 提交，由突变批次补挂（batchAddedDesc）。
-     */
-    function watchReactCommits() {
-        if (typeof PerformanceObserver !== 'function') return;
-        try {
-            // Chromium 不支持 entryTypes + buffered 的组合（控制台会报错），
-            // 且该组合下 buffered 被忽略；只有单个 type 才能回放注册前的 mark。
-            new PerformanceObserver((list) => {
-                if (list.getEntries().some(entry => entry.name.startsWith('react-root:commit:'))) {
-                    safe(mountDescButton, '描述翻译')();
-                }
-            }).observe({ type: 'mark', buffered: true });
-        } catch (e) {
-            console.error('[GitHub 中文化插件] React 提交监听失败:', e);
-        }
-    }
-
-    /**
      * 处理Turbo页面加载事件
      * 在新页面加载后执行必要的翻译
      */
@@ -405,10 +292,6 @@
 
         safe(transTitle, '标题翻译')(); // 翻译页面标题
         safe(transBySelector, '选择器翻译')(); // 通过选择器翻译特定元素
-        // 仓库页等 React 提交后再挂（watchReactCommits）；gist 等非 React 页面载入即挂
-        if (pageConfig.currentPageType !== 'repository' || typeof PerformanceObserver !== 'function') {
-            safe(mountDescButton, '描述翻译')();
-        }
     }
 
     /**
@@ -420,7 +303,7 @@
             traverseNode(document.body);
             markPageTraversed();
         } catch (e) {
-            console.error(`[GitHub 中文化插件] ${label} 出错:`, e);
+            console.error(`[GitHub 쉬운 한국어] ${label} 出错:`, e);
         }
     }
 
@@ -470,7 +353,9 @@
     function buildPageConfig(pageType) {
         const conf = I18N.conf;
         const dict = I18N[CONFIG.LANG];
-        const pageDict = dict[pageType] || {};
+        // [한국어판] 단어장에 이 페이지 칸이 없으면 빈 칸으로 두고, 아래에서 공통 칸(public)만 적용해요.
+        // pageType 이 'public' 자체일 때는 공통 칸이 두 번 들어가지 않게 빈 칸으로 둬요.
+        const pageDict = pageType === 'public' ? {} : (dict[pageType] || {});
 
         // 合并公共（'*'）与页面特定的选择器列表
         const pickSelectors = key => [...(conf[key]['*'] || []), ...(conf[key][pageType] || [])];
@@ -482,8 +367,8 @@
         return {
             currentPageType: pageType, // 当前页面类型
             currentPath: window.location.pathname, // 当前路径
-            titleStaticDict: pageDict.title?.static || {},
-            titleRegexpRules: pageDict.title?.regexp || [],
+            titleStaticDict: { ...(dict.public.title?.static || {}), ...(pageDict.title?.static || {}) },
+            titleRegexpRules: [...(pageDict.title?.regexp || []), ...(dict.public.title?.regexp || [])],
             staticDict: { // 合并公共和页面特定的静态词典
                 ...dict.public.static,
                 ...(pageDict.static || {})
@@ -634,12 +519,13 @@
             }
         }
 
-        // 验证页面类型是否有效
+        // [한국어판] 단어장에 칸이 없는 페이지(문의·버그 게시판 등)도 공통 칸(public)은 적용해요.
+        // 칸 이름은 그대로 돌려줘서 그 페이지용 '번역하지 않을 부분' 규칙은 계속 지켜지게 해요.
         if (pageType === false || !I18N[CONFIG.LANG]?.[pageType]) {
             const reason = pageType === false
-                ? '路径未匹配任何页面规则'
-                : `词库中缺少 "${pageType}" 的翻译`;
-            console.warn('[i18n] %s', reason, {
+                ? '주소가 어떤 페이지 규칙에도 맞지 않음 → 공통 칸만 적용'
+                : `단어장에 "${pageType}" 칸이 없음 → 공통 칸만 적용`;
+            if (CONFIG.DEV) console.info('[i18n] %s', reason, {
                 url: window.location.href,
                 hostname,
                 pathname,
@@ -648,29 +534,13 @@
                 isLogin,
                 metaLocation
             });
-            return false;
+            return pageType || 'public';
         }
 
         return pageType;
     }
 
     /* =========================== MutationObserver =========================== */
-
-    /**
-     * 批次里是否新增了描述节点（含包着描述的祖先子树）。
-     * react-root:commit 只覆盖 React root 的提交：浮层、下拉菜单、侧栏等运行时渲染
-     * 走的是普通状态更新，不会重新打 commit mark。这些新插入的描述节点只能靠这份
-     * 「新增节点」事件补挂（插入发生在 React 已渲染的 DOM 上，不会再触发 hydration mismatch）。
-     * @param {MutationRecord[]} batch
-     * @param {string} selector - 描述元素的选择器
-     * @returns {boolean}
-     */
-    function batchAddedDesc(batch, selector) {
-        return batch.some(({ addedNodes }) =>
-            [...addedNodes].some(node =>
-                node.nodeType === 1 &&
-                (node.matches(selector) || node.querySelector(selector))));
-    }
 
     /**
      * 处理攒下的突变批次（一帧一次）
@@ -685,12 +555,6 @@
 
         try {
             processMutations(batch);
-
-            // 只有仓库首页会渲染 About 浮层；gist 等页面在载入时挂载即可
-            if (State.pageConfig.currentPageType === 'repository' &&
-                batchAddedDesc(batch, CONFIG.DESC_SELECTORS.repository)) {
-                mountDescButton();
-            }
         } finally {
             // 本次遍历产生的写入会再次进入观察器队列，若不丢弃，下一帧会重复遍历自己的译文。
             // 这里的记录都来自同步执行的本次批次；页面自己的异步渲染在回调之后才会发生。
@@ -1192,133 +1056,6 @@
         return result;
     }
 
-    /* =========================== 远程翻译 =========================== */
-
-    /**
-     * 为每个还没挂载的描述元素添加翻译按钮
-     * @param {string} selector - 描述元素的选择器
-     */
-    function transDesc(selector) {
-        for (const host of document.querySelectorAll(selector)) {
-            // 按钮或翻译结果已在描述后面：重复调用不叠按钮
-            if (host.nextElementSibling?.matches('.translate-button, .translation-result')) {
-                continue;
-            }
-
-            const button = document.createElement('div');
-            button.classList.add('translate-button');
-            button.textContent = '翻译';
-            button.addEventListener('click', () => handleTransClick(button, host));
-            host.after(button);
-        }
-    }
-
-    /**
-     * 处理翻译按钮点击事件
-     * @param {Element} button - 翻译按钮元素
-     * @param {Element} element - 要翻译的元素
-     */
-    function handleTransClick(button, element) {
-        if (button.disabled) return;
-        button.disabled = true; // 防止重复点击
-
-        const descText = element.textContent.trim();
-        if (!descText) {
-            button.disabled = false;
-            return;
-        }
-
-        // 发起远程翻译请求
-        requestRemoteTrans(descText)
-            .then(result => {
-                showTransResult(element, button, result);
-            })
-            .catch(error => {
-                console.error('翻译失败:', error);
-                button.disabled = false; // 启用按钮以允许重试
-            });
-    }
-
-    /**
-     * 显示翻译结果
-     * @param {Element} element - 原始元素
-     * @param {Element} button - 翻译按钮
-     * @param {string} result - 翻译结果
-     */
-    function showTransResult(element, button, result) {
-        const { name, url } = CONFIG.TRANS_ENGINES[State.transEngine];
-
-        // 创建结果容器 — 结构与不可信文本分离，防止 XSS
-        const resultContainer = document.createElement('div');
-        resultContainer.className = 'translation-result';
-        resultContainer.innerHTML = `
-            <span class="translation-credit">
-                由 <a target='_blank' href='${url}'>${name}</a> 翻译👇
-            </span>
-            <br/>
-            <div class="translation-content"></div>
-        `;
-
-        // API 响应文本使用 textContent，禁止 HTML 解析
-        resultContainer.querySelector('.translation-content').textContent = result;
-
-        // 移除按钮并显示结果
-        button.remove();
-        element.after(resultContainer);
-    }
-
-    /**
-     * 请求远程翻译API
-     * @param {string} text - 要翻译的文本
-     * @returns {Promise<string>} 翻译结果
-     */
-    async function requestRemoteTrans(text) {
-        const { url_api, method, headers, getRequestData, responseIdentifier } =
-            CONFIG.TRANS_ENGINES[State.transEngine];
-        const requestData = getRequestData(text);
-
-        // 使用GM_xmlhttpRequest发起跨域请求
-        const responseText = await new Promise((resolve, reject) => {
-            GM_xmlhttpRequest({
-                method,
-                url: url_api,
-                headers,
-                data: method === 'POST' ? JSON.stringify(requestData) : null,
-                params: method === 'GET' ? requestData : null, // For GET requests
-                timeout: 10000, // 10秒超时
-                onload: res => resolve(res.responseText),
-                onerror: reject,
-            });
-        });
-
-        // 从响应中提取翻译结果；解析失败与结果缺失都以 reject 结束
-        const result = getNestedProperty(JSON.parse(responseText), responseIdentifier);
-        if (!result) throw new Error('翻译结果无效');
-        return result;
-    }
-
-    /**
-     * 安全获取嵌套对象属性
-     * 支持路径格式如 'biz[0]?.sectionResult[0]?.dst'
-     *   - '?.' 在路径中作为可选链标记被忽略，实际按强制访问处理
-     * @param {Object} obj - 目标对象
-     * @param {string} path - 属性路径
-     * @returns {*} 属性值或 undefined
-     */
-    function getNestedProperty(obj, path) {
-        // 移除路径中的 ?. 标记（讯飞API返回的路径表示可选，但此处按强制处理）
-        const cleanPath = path.replace(/\?\./g, '.');
-        return cleanPath.split('.').reduce((acc, part) => {
-            if (!acc) return undefined;
-            const match = part.match(/^(\w+)(?:\[(\d+)\])?$/);
-            if (!match) return undefined;
-            const key = match[1];
-            const index = match[2];
-            // 处理数组索引或对象属性
-            return index !== undefined ? acc[key]?.[index] : acc[key];
-        }, obj);
-    }
-
     /* =========================== 未命中词条管理器 =========================== */
     const MissedTermsManager = {
         /**
@@ -1424,7 +1161,7 @@
         if (!CONFIG.DEV) return;
 
         // 切换菜单
-        const toggleLabel = `${State.featureSet.enable_missedTerms ? "禁用" : "启用"} 未命中词条记录`;
+        const toggleLabel = `${State.featureSet.enable_missedTerms ? "끄기:" : "켜기:"} 번역 안 된 문구 기록`;
         State.dynamicMenus.toggle = GM_registerMenuCommand(toggleLabel, () => {
             const newState = !State.featureSet.enable_missedTerms;
             State.featureSet.enable_missedTerms = newState;
@@ -1432,9 +1169,9 @@
 
             if (!newState) {
                 MissedTermsManager.clearAll();
-                GM_notification("未命中词条记录已禁用，所有记录已清空");
+                GM_notification("번역 안 된 문구 기록을 껐고, 기록도 모두 지웠어요");
             } else {
-                GM_notification("未命中词条记录已启用");
+                GM_notification("번역 안 된 문구 기록을 켰어요");
             }
 
             refreshMenuStates();
@@ -1448,7 +1185,7 @@
             if (hasData) {
                 // 导出菜单
                 State.dynamicMenus.export = GM_registerMenuCommand(
-                    `📥 导出未命中词条 (${stats.totalTerms}条)`,
+                    `📥 번역 안 된 문구 내보내기 (${stats.totalTerms}개)`,
                     () => {
                         const exportData = MissedTermsManager.exportData();
                         const blob = new Blob([JSON.stringify(exportData, null, 2)], {
@@ -1457,7 +1194,7 @@
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement("a");
                         a.href = url;
-                        a.download = `GitHub_未命中词条_${new Date().toISOString().split('T')[0]}.json`;
+                        a.download = `GitHub_번역안된문구_${new Date().toISOString().split('T')[0]}.json`;
                         a.click();
                         URL.revokeObjectURL(url);
                     }
@@ -1465,11 +1202,11 @@
 
                 // 清空菜单
                 State.dynamicMenus.clear = GM_registerMenuCommand(
-                    "🗑️ 清空未命中词条",
+                    "🗑️ 번역 안 된 문구 기록 지우기",
                     () => {
-                        if (confirm(`确定要清空所有未命中词条吗？\n共 ${stats.totalPaths} 个页面，${stats.totalTerms} 个词条`)) {
+                        if (confirm(`번역 안 된 문구 기록을 모두 지울까요?\n페이지 ${stats.totalPaths}개, 문구 ${stats.totalTerms}개`)) {
                             MissedTermsManager.clearAll();
-                            GM_notification("未命中词条记录已清空");
+                            GM_notification("번역 안 된 문구 기록을 지웠어요");
                             refreshMenuStates();
                         }
                     }
@@ -1477,12 +1214,12 @@
 
                 // 查看统计菜单
                 State.dynamicMenus.stats = GM_registerMenuCommand(
-                    "📊 查看统计",
+                    "📊 기록 통계 보기",
                     () => {
                         const s = MissedTermsManager.getStats();
                         GM_notification({
-                            title: "未命中词条统计",
-                            text: `页面数: ${s.totalPaths}\n词条数: ${s.totalTerms}`,
+                            title: "번역 안 된 문구 통계",
+                            text: `페이지 수: ${s.totalPaths}\n문구 수: ${s.totalTerms}`,
                             timeout: 5000
                         });
                     }
@@ -1501,7 +1238,7 @@
 
         // 生成菜单标签（根据当前状态）
         const getMenuLabel = () =>
-            `${State.featureSet[key] ? "禁用" : "启用"} ${label}`;
+            `${State.featureSet[key] ? "끄기:" : "켜기:"} ${label}`;
 
         // 切换功能状态
         const toggle = () => {
@@ -1510,7 +1247,7 @@
             GM_setValue(key, newState);
             State.featureSet[key] = newState;
             // 显示通知
-            GM_notification(`${label}已${newState ? '启用' : '禁用'}`);
+            GM_notification(`${label}: ${newState ? '켰어요' : '껐어요'}`);
 
             // 执行回调
             callback?.(newState);
@@ -1530,7 +1267,7 @@
     function setupMenuCommands() {
         const menuConfigs = [
             {
-                label: "正则功能",
+                label: "숫자·날짜 문구 번역",
                 key: "enable_RegExp",
                 callback: (enabled) => {
                     // 缓存里可能存着「关闭正则时算出的未命中结果」，切换后必须先失效
@@ -1538,19 +1275,6 @@
                     if (enabled && State.pageConfig) traversePage('菜单触发遍历');
                 }
             },
-            {
-                label: "描述翻译",
-                key: "enable_transDesc",
-                callback: (enabled) => {
-                    if (enabled) {
-                        mountDescButton();
-                    } else {
-                        // 禁用描述翻译，移除所有按钮；重新启用时再挂
-                        document.querySelectorAll('.translate-button')
-                            .forEach(button => button.remove());
-                    }
-                }
-            }
         ];
 
         // 为每个配置创建静态菜单
