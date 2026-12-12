@@ -1258,7 +1258,7 @@ defineI18nPage(I18N["ko"], "public", () => ({ // 公共区域翻译
 
             "Close": "닫기",
             "Closed": "닫힘",
-            "Open": "열기",
+            "Open": "열림",
             "Reopen": "다시 열기",
 
             "and": "및",
@@ -1714,7 +1714,7 @@ defineI18nPage(I18N["ko"], "public", () => ({ // 公共区域翻译
             "Open Copilot chat": "Copilot 대화 열기",
             "Chat with Copilot, Start a new Copilot thread": "Copilot과 대화, Copilot과 새 대화 시작",
             "Billing": "결제",
-            "Copilot": "GitHub Copilot",
+            "Copilot": "Copilot",
             "User navigation": "내 계정 메뉴",
             "Products selector": "제품 고르기",
             "Products selector navigation": "제품 고르기 메뉴",
@@ -2445,10 +2445,10 @@ defineI18nPage(I18N["ko"], "page-profile/repositories", () => ({ // 个人首页
                 "Private": "비공개",
                 "Sources": "원본",
                 "Forks": "복사본(Fork)",
-                "Archived": "보관됨",
+                "Archived": "보관됨(수정 중단)",
                 "Can be sponsored": "후원 가능",
                 "Mirrors": "미러(복제본)",
-                "Templates": "양식",
+                "Templates": "템플릿(틀)",
             "Language": "프로그래밍 언어",
                 // 下拉菜单
                 "Select language": "언어 고르기",
@@ -2473,10 +2473,10 @@ defineI18nPage(I18N["ko"], "page-profile/repositories", () => ({ // 个人首页
                 "private": "비공개",
                 "source": "원본",
                 "forked": "복사본",
-                "archived": "보관됨",
+                "archived": "보관됨(수정 중단)",
                 "sponsorable": "후원 가능",
                 "mirror": "미러",
-                "template": "템플릿",
+                "template": "템플릿(틀)",
             "repositories matching": "저장소 검색어:",
             "result for repositories matching": "개 결과, 저장소 검색어:",
             "results for repositories matching": "개 결과, 저장소 검색어:",
@@ -2527,7 +2527,7 @@ defineI18nPage(I18N["ko"], "page-profile/repositories", () => ({ // 个人首页
                         "Text": "글자",
                         "Total topics": "주제 수",
                         "Total stars": "별 수",
-                        "Template": "템플릿",
+                        "Template": "템플릿(틀)",
                         "Topic": "주제",
                         "Visibility": "공개 범위",
                     "Operator": "조건식",
@@ -2646,7 +2646,7 @@ defineI18nPage(I18N["ko"], "page-profile/stars", () => ({ // 个人首页 - 星�
                 "Forks"  : "복사본(Fork)",
                 "Can be sponsored": "후원 가능",
                 "Mirrors": "미러(복제본)",
-                "Templates": "양식",
+                "Templates": "템플릿(틀)",
             "Language": "프로그래밍 언어",
                 // 下拉菜单
                 "Select language": "언어 고르기",
@@ -2669,9 +2669,9 @@ defineI18nPage(I18N["ko"], "page-profile/stars", () => ({ // 个人首页 - 星�
                 "source": "원본",
                 "forked": "복사본",
                 "sponsorable": "후원 가능",
-                "archived": "보관됨",
+                "archived": "보관됨(수정 중단)",
                 "mirror": "미러",
-                "template": "템플릿",
+                "template": "템플릿(틀)",
             "star matching": "개 별 준 저장소, 검색어:", //?tab=stars
             "stars matching": "개 별 준 저장소, 검색어:", //?tab=stars
             "star written in": "개 별 준 저장소, 언어:", //?tab=stars
@@ -3829,6 +3829,7 @@ defineI18nPage(I18N["ko"], "repository/releases", () => ({ // 仓库 - 发行版
             "Read more": "더 읽기",
             "Contributors": "참여자",
             "Assets": "내려받을 파일",
+            "Source code": "소스 코드", // 뒤에 " (zip)", " (tar.gz)"가 따로 붙어요
             // [/Show all (\d+) assets?/, "显示所有 $1 个资产？"],
 
             "Join discussion": "토론 참여",
@@ -4215,7 +4216,7 @@ defineI18nPage(I18N["ko"], "search", () => ({ // 搜索页面
                 "Date pushed": "마지막으로 올린 날",
                 "Topic": "주제",
                 "License": "라이선스",
-                "Archived": "보관됨",
+                "Archived": "보관됨(수정 중단)",
 
                 // &type=code
                 "Symbol": "코드 요소",
@@ -4796,10 +4797,10 @@ defineI18nPage(I18N["ko"], "orgs", () => ({ // 组织页面
                     "Private": "비공개",
                     "Sources": "원본",
                     "Forks": "복사본(Fork)",
-                    "Archived": "보관됨",
+                    "Archived": "보관됨(수정 중단)",
                     "Can be sponsored": "후원 가능",
                     "Mirrors": "미러(복제본)",
-                    "Templates": "양식",
+                    "Templates": "템플릿(틀)",
                 "Language": "프로그래밍 언어",
                     // 下拉菜单
                     "Select language": "언어 고르기",
@@ -4822,10 +4823,10 @@ defineI18nPage(I18N["ko"], "orgs", () => ({ // 组织页面
                     "private": "비공개",
                     "source": "원본",
                     "forked": "복사본",
-                    "archived": "보관됨",
+                    "archived": "보관됨(수정 중단)",
                     "sponsorable": "후원 가능",
                     "mirror": "미러",
-                    "template": "템플릿",
+                    "template": "템플릿(틀)",
                 "repositories matching": "저장소 검색어:",
                 // "result for repositories matching": "个结果在仓库中匹配了",
                 // "results for repositories matching": "个结果在仓库中匹配了",

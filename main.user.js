@@ -4,11 +4,11 @@
 // @description  GitHub 화면의 메뉴와 버튼을 비개발자도 이해하기 쉬운 한국어로 바꿔 줍니다. 원본: GitHub 中文化插件(maboloshi/github-chinese)
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog) / 2016-2021, 楼教主 (https://github.com/52cik)
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      2.0.0-ko.2
-// @author       원작자: 沙漠之子(maboloshi), 楼教主(52cik) / 한국어판: hsenowd, 수정일 2026-12-11
+// @version      2.0.0-ko.3
+// @author       원작자: 沙漠之子(maboloshi), 楼教主(52cik) / 한국어판: hsenowd, 수정일 2026-12-12
 // @license      GPL-3.0
 // @match        https://github.com/*
-// @require      https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/locals.js?v=2.0.0-ko.2
+// @require      https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/locals.js?v=2.0.0-ko.3
 // @run-at       document-start
 // @grant        GM_getValue
 // @grant        GM_setValue
