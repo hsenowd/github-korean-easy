@@ -252,7 +252,7 @@ I18N.conf = {
             'optgroup > option', // 下拉菜单列表
         ],
         'dashboard': [
-            '.js-notice-dismiss', // 右侧栏 广告
+            // '.js-notice-dismiss', // 右侧栏 广告 — [한국어판] "시작 화면 고정" 안내의 Got it 버튼도 여기에 걸려서 끔
             '.TimelineItem', // 右侧栏 最新变化
             'section.comment-body', // 发布版正文
         ],
@@ -545,7 +545,7 @@ defineI18nPage(I18N["ko"], "public", () => ({ // 公共区域翻译
 
         // 搜索栏
             "Search or jump to...": "검색하거나 바로 가기…",
-            "Type": "입력:",
+            "Type": "종류", // [한국어판] 검색창의 "Type / to search"는 main.user.js 의 transByContext 가 따로 처리
             "to search": "검색하려면",
             "Command palette": "명령 창",
             "Saved": "저장됨",
@@ -2030,6 +2030,56 @@ defineI18nPage(I18N["ko"], "public", () => ({ // 公共区域翻译
     },
 }));
 
+defineI18nPage(I18N["ko"], "dashboard", () => ({ // [한국어판] 대시보드 (로그인 후 github.com 첫 화면)
+    "static": { // 静态翻译
+        // 시작 화면 고정 안내
+            "Pin your homepage": "시작 화면 고르기",
+            "Choose whether github.com opens to Home or Feed. Select the pin next to either one.": "github.com을 열면 '홈'과 '새 소식' 중 어느 화면이 먼저 나올지 고르세요. 원하는 쪽 옆의 압정을 누르면 돼요.",
+            "Make Home your homepage": "홈을 시작 화면으로",
+            "Make Feed your homepage": "새 소식을 시작 화면으로",
+            "Dismiss alert": "알림 닫기",
+            "Dashboard menu": "대시보드 메뉴",
+            "Dashboard preview options": "대시보드 미리보기 설정",
+
+        // Copilot 입력 칸
+            "Ask anything. Type @ to attach references": "무엇이든 물어보세요. @를 입력하면 참고 자료를 붙일 수 있어요",
+            "Interactive": "대화형",
+            "Mode": "방식",
+            "Model": "AI 모델",
+            "Send message": "보내기",
+            "Send a message": "보내기",
+            "Chat (Personal)": "대화 (개인)",
+            "Cloud": "클라우드",
+
+        // 수정 제안·문의·버그 목록
+            "View all": "모두 보기",
+            "Pull request options": "수정 제안 목록 설정",
+            "Issue options": "문의·버그 목록 설정",
+            "No pull requests found, try a different filter.": "수정 제안이 없어요. 다른 조건으로 걸러 보세요.",
+            "No issues found, try a different filter.": "문의·버그 글이 없어요. 다른 조건으로 걸러 보세요.",
+
+        // 오른쪽 GitHub 새 소식 (글 제목은 영어 그대로 둠)
+            "Latest from our changelog": "GitHub 최근 바뀐 점",
+            "View changelog": "바뀐 점 모두 보기",
+
+        // 그 밖에
+            "More actions, you have unread notifications": "더 보기, 읽지 않은 알림이 있어요",
+            "You signed out in another tab or window.": "다른 탭이나 창에서 로그아웃했어요.",
+            "You switched accounts on another tab or window.": "다른 탭이나 창에서 계정을 바꿨어요.",
+            "Dismiss error": "오류 닫기",
+    },
+    "regexp": [ // 正则翻译
+        [/^Good morning, (.+)!$/, "좋은 아침이에요, $1 님!"],
+        [/^Good afternoon, (.+)!$/, "좋은 오후예요, $1 님!"],
+        [/^Good evening, (.+)!$/, "좋은 저녁이에요, $1 님!"],
+        [/^Personal \((.+)\)$/, "개인 ($1)"],
+        [/^Environment: Cloud$/, "실행 환경: 클라우드"],
+        [/^Model: (.+)$/, "AI 모델: $1"],
+        [/^Mode: Chat \(Personal\)$/, "방식: 대화 (개인)"],
+        [/^Select CLI agent mode, current: Interactive$/, "CLI 에이전트 방식 고르기, 지금: 대화형"],
+    ],
+}));
+
 defineI18nPage(I18N["ko"], "orgs-public", () => ({ // 组织公共部分
     "static": { // 静态翻译
         "Because of that, your organization is hidden from the public. If you believe this is a mistake,": "그래서 내 조직이 다른 사람에게 숨겨졌어요. 잘못된 것 같다면,",
@@ -2462,7 +2512,7 @@ defineI18nPage(I18N["ko"], "page-profile/repositories", () => ({ // 个人首页
                 // "Recently active": "最近活跃",
                 // "Most stars": "最多星标",
                 // "Unstar": "取消星标",
-            "New": "최신",
+            "New": "새로 만들기",
 
             // 筛选结果
             "result for": "개 결과:",
@@ -4814,7 +4864,7 @@ defineI18nPage(I18N["ko"], "orgs", () => ({ // 组织页面
                     // "Recently active": "最近活跃",
                     // "Most stars": "最多星标",
                     // "Unstar": "取消星标",
-                "New": "최신",
+                "New": "새로 만들기",
 
                 // 筛选结果
                 "result for": "개 결과:",

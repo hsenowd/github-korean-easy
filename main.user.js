@@ -4,11 +4,11 @@
 // @description  GitHub 화면의 메뉴와 버튼을 비개발자도 이해하기 쉬운 한국어로 바꿔 줍니다. 원본: GitHub 中文化插件(maboloshi/github-chinese)
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog) / 2016-2021, 楼教主 (https://github.com/52cik)
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      2.0.0-ko.3
+// @version      2.0.0-ko.4
 // @author       원작자: 沙漠之子(maboloshi), 楼教主(52cik) / 한국어판: hsenowd, 수정일 2026-12-12
 // @license      GPL-3.0
 // @match        https://github.com/*
-// @require      https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/locals.js?v=2.0.0-ko.3
+// @require      https://raw.githubusercontent.com/hsenowd/github-korean-easy/gh-pages/locals.js?v=2.0.0-ko.4
 // @run-at       document-start
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -763,8 +763,35 @@
         if (node.length > 500) return; // 跳过长文本节点
         // 文本域的子文本是它的默认值（用户内容），翻了就破坏编辑器内容（#727）
         if (node.parentElement?.tagName === 'TEXTAREA') return;
+        if (transByContext(node)) return; // [한국어판] 앞뒤 모양에 따라 번역이 달라지는 조각
         transElementAttrs(node, 'data'); // 翻译文本内容
         joinKoreanCounter(node);
+    }
+
+    /**
+     * [한국어판] 같은 영어라도 놓인 자리에 따라 번역을 달리해야 하는 글자 조각을 처리해요.
+     * - 배지(작은 둥근 표시) 안의 "New" → "새 기능"
+     *   (버튼의 "New"는 단어장대로 "새로 만들기")
+     * - 검색창의 "Type [/] to search" → "[/] 를 눌러 검색"
+     *   ("Type"은 다른 화면의 '종류' 거르기에도 쓰여서 단어장만으로는 못 고쳐요)
+     * @param {Text} node - 글자 조각
+     * @returns {boolean} 여기서 처리했으면 true
+     */
+    function transByContext(node) {
+        const text = node.data.trim();
+        if (text === 'New' && node.parentElement?.matches('.Label, [class*="prc-Label-Label"]')) {
+            node.data = node.data.replace('New', '새 기능');
+            return true;
+        }
+        if (text === 'Type' && node.nextSibling?.nodeName === 'KBD') {
+            node.data = '';
+            return true;
+        }
+        if (text === 'to search' && node.previousSibling?.nodeName === 'KBD') {
+            node.data = ' 를 눌러 검색';
+            return true;
+        }
+        return false;
     }
 
     /**
